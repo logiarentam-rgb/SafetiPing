@@ -13,7 +13,8 @@ String _profilePhone(String? email) {
   final m = RegExp(r'user_237(\d+)@').firstMatch(email);
   if (m == null) return '';
   final d = m.group(1) ?? '';
-  if (d.length == 9) return '+237 ${d.substring(0, 3)} ${d.substring(3, 6)} ${d.substring(6)}';
+  if (d.length == 9)
+    return '+237 ${d.substring(0, 3)} ${d.substring(3, 6)} ${d.substring(6)}';
   return '+237 $d';
 }
 
@@ -91,13 +92,22 @@ class _ProfileTabState extends State<ProfileTab> {
         return ValueListenableBuilder<bool>(
           valueListenable: isDarkMode,
           builder: (context, isDark, child) {
-
             // --- DYNAMIC COLOR PALETTE ---
-            final Color scaffoldBg = isDark ? const Color(0xFF121212) : const Color(0xFFF3F4F6);
-            final Color cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
-            final Color primaryText = isDark ? Colors.white : const Color(0xFF111827);
-            final Color secondaryText = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
-            final Color accentColor = isDark ? const Color(0xFFD4FF00) : const Color(0xFF2563EB);
+            final Color scaffoldBg = isDark
+                ? const Color(0xFF121212)
+                : const Color(0xFFF3F4F6);
+            final Color cardBg = isDark
+                ? const Color(0xFF1C1C1E)
+                : Colors.white;
+            final Color primaryText = isDark
+                ? Colors.white
+                : const Color(0xFF111827);
+            final Color secondaryText = isDark
+                ? const Color(0xFF9CA3AF)
+                : const Color(0xFF6B7280);
+            final Color accentColor = isDark
+                ? const Color(0xFFD4FF00)
+                : const Color(0xFF2563EB);
             final Color dividerColor = isDark
                 ? Colors.white.withValues(alpha: 0.05)
                 : Colors.black.withValues(alpha: 0.05);
@@ -110,7 +120,10 @@ class _ProfileTabState extends State<ProfileTab> {
               color: scaffoldBg,
               child: SafeArea(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24).copyWith(bottom: 120),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 24,
+                  ).copyWith(bottom: 120),
                   child: Column(
                     children: [
                       // --- HEADER ---
@@ -134,11 +147,15 @@ class _ProfileTabState extends State<ProfileTab> {
                               children: [
                                 // Initials avatar — brand gradient, no network image
                                 Container(
-                                  width: 48, height: 48,
+                                  width: 48,
+                                  height: 48,
                                   decoration: const BoxDecoration(
                                     shape: BoxShape.circle,
                                     gradient: LinearGradient(
-                                      colors: [Color(0xFF60A5FA), Color(0xFF2563EB)],
+                                      colors: [
+                                        Color(0xFF60A5FA),
+                                        Color(0xFF2563EB),
+                                      ],
                                       begin: Alignment.topLeft,
                                       end: Alignment.bottomRight,
                                     ),
@@ -158,22 +175,34 @@ class _ProfileTabState extends State<ProfileTab> {
                                 const SizedBox(width: 16),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         name,
-                                        style: TextStyle(color: primaryText, fontSize: 16, fontWeight: FontWeight.w600),
+                                        style: TextStyle(
+                                          color: primaryText,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                       const SizedBox(height: 3),
                                       Text(
                                         phone,
-                                        style: TextStyle(color: secondaryText, fontSize: 13),
+                                        style: TextStyle(
+                                          color: secondaryText,
+                                          fontSize: 13,
+                                        ),
                                       ),
                                     ],
                                   ),
                                 ),
-                                Icon(CupertinoIcons.chevron_right, color: secondaryText, size: 20),
+                                Icon(
+                                  CupertinoIcons.chevron_right,
+                                  color: secondaryText,
+                                  size: 20,
+                                ),
                               ],
                             ),
                           ),
@@ -187,7 +216,9 @@ class _ProfileTabState extends State<ProfileTab> {
                         children: [
                           _SettingsRow(
                             icon: CupertinoIcons.bell,
-                            title: isEnglish ? "Pause notifications" : "Suspendre les notifications",
+                            title: isEnglish
+                                ? "Pause notifications"
+                                : "Suspendre les notifications",
                             primaryText: primaryText,
                             secondaryText: secondaryText,
                             trailing: CupertinoSwitch(
@@ -199,10 +230,16 @@ class _ProfileTabState extends State<ProfileTab> {
                           _buildDivider(dividerColor),
                           _SettingsRow(
                             icon: CupertinoIcons.settings,
-                            title: isEnglish ? "General settings" : "Paramètres généraux",
+                            title: isEnglish
+                                ? "General settings"
+                                : "Paramètres généraux",
                             primaryText: primaryText,
                             secondaryText: secondaryText,
-                            trailing: Icon(CupertinoIcons.chevron_right, color: secondaryText, size: 20),
+                            trailing: Icon(
+                              CupertinoIcons.chevron_right,
+                              color: secondaryText,
+                              size: 20,
+                            ),
                           ),
                         ],
                       ),
@@ -221,7 +258,9 @@ class _ProfileTabState extends State<ProfileTab> {
                               value: isDark,
                               activeColor: isDark ? Colors.white : accentColor,
                               thumbColor: isDark ? Colors.black : Colors.white,
-                              trackColor: isDark ? const Color(0xFF374151) : const Color(0xFFE5E7EB),
+                              trackColor: isDark
+                                  ? const Color(0xFF374151)
+                                  : const Color(0xFFE5E7EB),
                               onChanged: (val) => _switchTheme(val),
                             ),
                           ),
@@ -239,10 +278,18 @@ class _ProfileTabState extends State<ProfileTab> {
                                 children: [
                                   Text(
                                     currentLang.toUpperCase(),
-                                    style: TextStyle(color: secondaryText, fontSize: 14, fontWeight: FontWeight.w500),
+                                    style: TextStyle(
+                                      color: secondaryText,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
                                   const SizedBox(width: 8),
-                                  Icon(CupertinoIcons.chevron_right, color: secondaryText, size: 20),
+                                  Icon(
+                                    CupertinoIcons.chevron_right,
+                                    color: secondaryText,
+                                    size: 20,
+                                  ),
                                 ],
                               ),
                             ),
@@ -253,7 +300,11 @@ class _ProfileTabState extends State<ProfileTab> {
                             title: isEnglish ? "My Contacts" : "Mes Contacts",
                             primaryText: primaryText,
                             secondaryText: secondaryText,
-                            trailing: Icon(CupertinoIcons.chevron_right, color: secondaryText, size: 20),
+                            trailing: Icon(
+                              CupertinoIcons.chevron_right,
+                              color: secondaryText,
+                              size: 20,
+                            ),
                           ),
                         ],
                       ),
@@ -268,23 +319,39 @@ class _ProfileTabState extends State<ProfileTab> {
                             title: "FAQ",
                             primaryText: primaryText,
                             secondaryText: secondaryText,
-                            trailing: Icon(CupertinoIcons.chevron_right, color: secondaryText, size: 20),
+                            trailing: Icon(
+                              CupertinoIcons.chevron_right,
+                              color: secondaryText,
+                              size: 20,
+                            ),
                           ),
                           _buildDivider(dividerColor),
                           _SettingsRow(
                             icon: CupertinoIcons.info_circle,
-                            title: isEnglish ? "Terms of service" : "Conditions d'utilisation",
+                            title: isEnglish
+                                ? "Terms of service"
+                                : "Conditions d'utilisation",
                             primaryText: primaryText,
                             secondaryText: secondaryText,
-                            trailing: Icon(CupertinoIcons.chevron_right, color: secondaryText, size: 20),
+                            trailing: Icon(
+                              CupertinoIcons.chevron_right,
+                              color: secondaryText,
+                              size: 20,
+                            ),
                           ),
                           _buildDivider(dividerColor),
                           _SettingsRow(
                             icon: CupertinoIcons.doc_text,
-                            title: isEnglish ? "User policy" : "Politique utilisateur",
+                            title: isEnglish
+                                ? "User policy"
+                                : "Politique utilisateur",
                             primaryText: primaryText,
                             secondaryText: secondaryText,
-                            trailing: Icon(CupertinoIcons.chevron_right, color: secondaryText, size: 20),
+                            trailing: Icon(
+                              CupertinoIcons.chevron_right,
+                              color: secondaryText,
+                              size: 20,
+                            ),
                           ),
                         ],
                       ),
@@ -297,13 +364,19 @@ class _ProfileTabState extends State<ProfileTab> {
                           width: double.infinity,
                           padding: const EdgeInsets.symmetric(vertical: 18),
                           decoration: BoxDecoration(
-                            color: isDark ? Colors.white : const Color(0xFFFEF2F2),
+                            color: isDark
+                                ? Colors.white
+                                : const Color(0xFFFEF2F2),
                             borderRadius: BorderRadius.circular(30),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(CupertinoIcons.square_arrow_right, color: Color(0xFFEF4444), size: 20),
+                              const Icon(
+                                CupertinoIcons.square_arrow_right,
+                                color: Color(0xFFEF4444),
+                                size: 20,
+                              ),
                               const SizedBox(width: 8),
                               Text(
                                 isEnglish ? "Log Out" : "Se Déconnecter",

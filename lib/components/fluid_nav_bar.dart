@@ -5,6 +5,7 @@ class FluidNavBar extends StatelessWidget {
   final Function(int) onChange;
   final List<String> labels;
   final List<IconData> icons;
+  final List<int> badgeCounts;
 
   const FluidNavBar({
     super.key,
@@ -12,6 +13,7 @@ class FluidNavBar extends StatelessWidget {
     required this.onChange,
     required this.labels,
     required this.icons,
+    this.badgeCounts = const [],
   });
 
   static const Color barColor = Color(0xFF1E293B); // Primary Surface
@@ -72,7 +74,37 @@ class FluidNavBar extends StatelessWidget {
                         AnimatedOpacity(
                           duration: const Duration(milliseconds: 200),
                           opacity: isActive ? 0.0 : 1.0,
-                          child: Icon(icons[index], color: inactiveIconColor, size: 24),
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Icon(icons[index], color: inactiveIconColor, size: 24),
+                              if (index < badgeCounts.length && badgeCounts[index] > 0)
+                                Positioned(
+                                  top: -5,
+                                  right: -8,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 5, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: Colors.redAccent,
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                          color: const Color(0xFF1E293B),
+                                          width: 1.5),
+                                    ),
+                                    child: Text(
+                                      badgeCounts[index] > 99
+                                          ? '99+'
+                                          : '${badgeCounts[index]}',
+                                      style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.w800),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 4),
                         // Label changes color when active
@@ -108,7 +140,7 @@ class FluidNavBar extends StatelessWidget {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: accentColor.withOpacity(0.4),
+                    color: accentColor.withValues(alpha: 0.4),
                     blurRadius: 15,
                     offset: const Offset(0, 6),
                   ),

@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(flutter pub *)",
+      "Bash(ping -n 2 dl.google.com)"
+    ]
+  }
+}
