@@ -31,7 +31,10 @@ class _AlertsTabState extends State<AlertsTab>
     _loadSent();
     _loadReceived();
     _tabController.addListener(() {
-      if (_tabController.index == 1 && _loadingReceived == false) {
+      if (_tabController.index == 0 && !_loadingSent) {
+        _loadSent(); // refresh sent list so sender sees new reactions immediately
+      }
+      if (_tabController.index == 1 && !_loadingReceived) {
         _loadReceived();
       }
     });
@@ -74,10 +77,12 @@ class _AlertsTabState extends State<AlertsTab>
     setState(() => _reacting.add(r.id));
     final ok = await _sosService.reactToAlert(r.id);
     if (!mounted) return;
-    setState(() => _reacting.remove(r.id));
     if (ok) {
+      // Reload first so the card rebuilds with hasReacted=true before we
+      // remove the ID from _reacting — prevents a brief re-enable flash.
       await _loadReceived();
       if (mounted) {
+        setState(() => _reacting.remove(r.id));
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(isEnglish
               ? 'Response sent — the sender has been notified.'
@@ -89,6 +94,9 @@ class _AlertsTabState extends State<AlertsTab>
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ));
       }
+    } else {
+      // Only re-enable on failure so the user can retry
+      setState(() => _reacting.remove(r.id));
     }
   }
 
@@ -303,7 +311,7 @@ class _AlertsTabState extends State<AlertsTab>
     final read = alert.recipients.where((r) => r.hasRead).length;
     final total = alert.recipients.length;
 
-    // Border: green ≥1 reacted, amber ≥1 read, red otherwise
+    // Border: green ≥1 responded, amber ≥1 read, red otherwise
     final Color borderColor = reacted > 0
         ? const Color(0xFF22C55E)
         : read > 0
@@ -529,7 +537,7 @@ class _AlertsTabState extends State<AlertsTab>
               const SizedBox(height: 4),
               if (r.hasReacted)
                 _statusBadge(
-                    isEnglish ? 'Responding' : 'En route',
+                    isEnglish ? '✓ On the way' : '✓ En route',
                     const Color(0xFF22C55E))
               else if (r.hasRead)
                 _statusBadge(isEnglish ? 'Read' : 'Lu', Colors.amber)
@@ -646,6 +654,59 @@ class _AlertsTabState extends State<AlertsTab>
                             fontWeight: FontWeight.w900,
                             letterSpacing: 0.5),
                       ),
+                      const SizedBox(height: 4),
+                      // Sender name
+                      Row(
+                        children: [
+                          Icon(Icons.person_rounded,
+                              size: 12,
+                              color: secondaryText.withValues(alpha: 0.7)),
+                          const SizedBox(width: 4),
+                          Text(
+                            r.senderName?.isNotEmpty == true
+                                ? r.senderName!
+                                : (isEnglish ? 'Unknown' : 'Inconnu'),
+                            style: TextStyle(
+                                color: primaryText,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
+                      // Sender phone
+                      if (r.senderPhone?.isNotEmpty == true) ...[
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            Icon(Icons.phone_rounded,
+                                size: 11,
+                                color: secondaryText.withValues(alpha: 0.7)),
+                            const SizedBox(width: 4),
+                            Text(
+                              r.senderPhone!,
+                              style: TextStyle(
+                                  color: secondaryText, fontSize: 11),
+                            ),
+                          ],
+                        ),
+                      ],
+                      // Device
+                      if (r.deviceModel?.isNotEmpty == true) ...[
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            Icon(Icons.phone_android_rounded,
+                                size: 11,
+                                color: secondaryText.withValues(alpha: 0.7)),
+                            const SizedBox(width: 4),
+                            Text(
+                              r.deviceModel!,
+                              style: TextStyle(
+                                  color: secondaryText, fontSize: 11),
+                            ),
+                          ],
+                        ),
+                      ],
                       const SizedBox(height: 3),
                       Text(
                         _formatTime(r.alertSentAt ?? r.createdAt, isEnglish),
@@ -937,21 +998,33 @@ class _AlertsTabState extends State<AlertsTab>
                           ? null
                           : () => _react(r, isEnglish),
                       icon: _reacting.contains(r.id)
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 16,
                               height: 16,
                               child: CircularProgressIndicator(
-                                  strokeWidth: 2, color: Colors.white))
+                                  strokeWidth: 2,
+                                  color: secondaryText))
                           : const Icon(Icons.directions_run_rounded,
                               size: 20),
                       label: Text(
-                        isEnglish ? 'I\'m on my way!' : 'J\'arrive !',
+                        _reacting.contains(r.id)
+                            ? (isEnglish
+                                ? 'Sending response…'
+                                : 'Envoi en cours…')
+                            : (isEnglish ? 'I\'m on my way!' : 'J\'arrive !'),
                         style: const TextStyle(
                             fontWeight: FontWeight.w800, fontSize: 15),
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.redAccent,
                         foregroundColor: Colors.white,
+                        // Explicit grey so the red backgroundColor does not
+                        // bleed through when onPressed is null.
+                        disabledBackgroundColor:
+                            isDark
+                                ? Colors.white.withValues(alpha: 0.08)
+                                : Colors.black.withValues(alpha: 0.08),
+                        disabledForegroundColor: secondaryText,
                         padding:
                             const EdgeInsets.symmetric(vertical: 15),
                         shape: RoundedRectangleBorder(

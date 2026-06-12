@@ -6,6 +6,8 @@ class FluidNavBar extends StatelessWidget {
   final List<String> labels;
   final List<IconData> icons;
   final List<int> badgeCounts;
+  // Optional per-tab badge colors; defaults to red when null or index out of range
+  final List<Color?> badgeColors;
 
   const FluidNavBar({
     super.key,
@@ -14,6 +16,7 @@ class FluidNavBar extends StatelessWidget {
     required this.labels,
     required this.icons,
     this.badgeCounts = const [],
+    this.badgeColors = const [],
   });
 
   static const Color barColor = Color(0xFF1E293B); // Primary Surface
@@ -86,7 +89,10 @@ class FluidNavBar extends StatelessWidget {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 5, vertical: 2),
                                     decoration: BoxDecoration(
-                                      color: Colors.redAccent,
+                                      color: (index < badgeColors.length &&
+                                              badgeColors[index] != null)
+                                          ? badgeColors[index]!
+                                          : Colors.redAccent,
                                       borderRadius: BorderRadius.circular(10),
                                       border: Border.all(
                                           color: const Color(0xFF1E293B),

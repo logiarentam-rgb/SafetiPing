@@ -1,3 +1,6 @@
+// ignore: depend_on_referenced_packages
+import 'dart:convert';
+
 class AlertRecipient {
   final String id;
   final String alertId;
@@ -22,6 +25,10 @@ class AlertRecipient {
   final String? osVersion;
   final DateTime? alertSentAt;
 
+  // ── Sender info (embedded in device_info at alert creation time) ──────
+  final String? senderName;
+  final String? senderPhone;
+
   AlertRecipient({
     required this.id,
     required this.alertId,
@@ -41,6 +48,8 @@ class AlertRecipient {
     this.deviceModel,
     this.osVersion,
     this.alertSentAt,
+    this.senderName,
+    this.senderPhone,
   });
 
   bool get hasRead => readAt != null;
@@ -48,10 +57,22 @@ class AlertRecipient {
   bool get hasCoordinates => latitude != null && longitude != null;
 
   factory AlertRecipient.fromJson(Map<String, dynamic> json) {
-    // Nested sos_alerts data (populated when querying received alerts)
     final alertData = json['sos_alerts'] as Map<String, dynamic>?;
-    final deviceInfo =
-        alertData?['device_info'] as Map<String, dynamic>?;
+
+    // Robust device_info parsing: handle both Map (Supabase JSONB) and String
+    Map<String, dynamic>? deviceInfo;
+    final deviceInfoRaw = alertData?['device_info'];
+    if (deviceInfoRaw is Map<String, dynamic>) {
+      deviceInfo = deviceInfoRaw;
+    } else if (deviceInfoRaw is String && deviceInfoRaw.isNotEmpty) {
+      try {
+        deviceInfo = jsonDecode(deviceInfoRaw) as Map<String, dynamic>?;
+      } catch (_) {}
+    }
+
+    // Battery level: prefer notification-level, fallback to alert-level
+    final batteryLevel = json['battery_level'] as int? ??
+        alertData?['battery_level'] as int?;
 
     return AlertRecipient(
       id: json['id'] as String,
@@ -67,21 +88,29 @@ class AlertRecipient {
           ? DateTime.parse(json['reacted_at'] as String)
           : null,
       createdAt: DateTime.parse(json['created_at'] as String),
-
-      // Location (stored in notifications at send time)
       latitude: (json['location_latitude'] as num?)?.toDouble(),
       longitude: (json['location_longitude'] as num?)?.toDouble(),
       address: json['location_address'] as String?,
-      batteryLevel: json['battery_level'] as int?,
+      batteryLevel: batteryLevel,
       alertMessage: json['message'] as String?,
-
-      // Device info from nested alert
       batteryState: alertData?['battery_state'] as String?,
       deviceModel: deviceInfo?['model'] as String?,
       osVersion: deviceInfo?['osVersion'] as String?,
       alertSentAt: alertData?['created_at'] != null
           ? DateTime.parse(alertData!['created_at'] as String)
           : null,
+      // Sender info: prefer device_info (embedded at creation), then injected
+      // profile fallback (for older alerts created before the embed fix).
+      senderName: (deviceInfo?['sender_name'] as String? ?? '').isNotEmpty
+          ? deviceInfo!['sender_name'] as String
+          : (json['sender_name'] as String? ?? '').isNotEmpty
+              ? json['sender_name'] as String
+              : null,
+      senderPhone: (deviceInfo?['sender_phone'] as String? ?? '').isNotEmpty
+          ? deviceInfo!['sender_phone'] as String
+          : (json['sender_phone'] as String? ?? '').isNotEmpty
+              ? json['sender_phone'] as String
+              : null,
     );
   }
 }

@@ -19,6 +19,7 @@ class RootNavigation extends StatefulWidget {
 class _RootNavigationState extends State<RootNavigation> {
   int _selectedIndex = 0;
   int _unreadAlerts = 0;
+  int _responseCount = 0; // new responses to my sent SOSes
   Timer? _badgeTimer;
   final _sosService = SOSService();
 
@@ -45,15 +46,26 @@ class _RootNavigationState extends State<RootNavigation> {
   }
 
   Future<void> _refreshBadge() async {
-    final count = await _sosService.getUnreadReceivedCount();
-    if (mounted) setState(() => _unreadAlerts = count);
+    final results = await Future.wait([
+      _sosService.getUnreadReceivedCount(),
+      _sosService.getNewResponseCount(),
+    ]);
+    if (mounted) {
+      setState(() {
+        _unreadAlerts = results[0];
+        _responseCount = results[1];
+      });
+    }
   }
 
   void _onTabChanged(int index) {
     setState(() => _selectedIndex = index);
-    // Clear badge when user opens Alerts tab
-    if (index == 1 && _unreadAlerts > 0) {
-      setState(() => _unreadAlerts = 0);
+    // Clear both badge types when user opens Alerts tab
+    if (index == 1) {
+      setState(() {
+        _unreadAlerts = 0;
+        _responseCount = 0;
+      });
     }
   }
 
@@ -80,8 +92,18 @@ class _RootNavigationState extends State<RootNavigation> {
           Icons.person_rounded,
         ];
 
-        // badge list: index 1 = Alerts tab gets the unread count
-        final List<int> badges = [0, _unreadAlerts, 0, 0, 0];
+        // Green badge when someone responded to my SOS; red for unread received
+        final bool hasResponses = _responseCount > 0;
+        final int alertsBadge =
+            hasResponses ? _responseCount : _unreadAlerts;
+        final List<int> badges = [0, alertsBadge, 0, 0, 0];
+        final List<Color?> badgeColors = [
+          null,
+          hasResponses ? const Color(0xFF22C55E) : null,
+          null,
+          null,
+          null,
+        ];
 
         return ValueListenableBuilder<bool>(
           valueListenable: isDarkMode,
@@ -101,6 +123,7 @@ class _RootNavigationState extends State<RootNavigation> {
                 labels: labels,
                 icons: icons,
                 badgeCounts: badges,
+                badgeColors: badgeColors,
                 onChange: _onTabChanged,
               ),
             );
